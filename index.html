@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>매일 말씀 - 성경 구절 & 명언</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+        }
+        
+        .card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .verse-number {
+            font-feature-settings: "sups";
+            vertical-align: super;
+            font-size: smaller;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, #0071e3, #34a853, #ff9500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="max-w-md w-full space-y-6">
+        <!-- Header -->
+        <div class="text-center">
+            <h1 class="text-3xl font-bold gradient-text">매일 말씀</h1>
+            <p class="text-gray-500 mt-1">오늘의 영감</p>
+            <div class="mt-4 text-sm text-gray-400">
+                <span id="current-date" class="font-medium"></span>
+            </div>
+        </div>
+        
+        <!-- Bible Verse Card -->
+        <div class="card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="flex items-center mb-4">
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                    <i class="fas fa-bible text-blue-500"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="font-semibold">성경 구절</h3>
+                    <p class="text-sm text-gray-500" id="verse-reference">Loading...</p>
+                </div>
+            </div>
+            <div class="mt-4">
+                <p class="text-lg leading-relaxed" id="verse-text">Loading today's verse...</p>
+            </div>
+            <div class="mt-6 flex justify-between items-center">
+                <button onclick="copyToClipboard('verse-text', 'verse-reference')" class="text-blue-500 text-sm flex items-center">
+                    <i class="fas fa-copy mr-1"></i> 복사
+                </button>
+                <button onclick="shareVerse()" class="text-blue-500 text-sm flex items-center">
+                    <i class="fas fa-share-alt mr-1"></i> 공유
+                </button>
+            </div>
+        </div>
+        
+        <!-- Inspirational Quote Card -->
+        <div class="card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="flex items-center mb-4">
+                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                    <i class="fas fa-quote-left text-purple-500"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="font-semibold">명언</h3>
+                    <p class="text-sm text-gray-500" id="quote-author">Loading...</p>
+                </div>
+            </div>
+            <div class="mt-4">
+                <p class="text-lg leading-relaxed italic" id="quote-text">Loading today's inspiration...</p>
+            </div>
+            <div class="mt-6 flex justify-between items-center">
+                <button onclick="copyToClipboard('quote-text', 'quote-author')" class="text-purple-500 text-sm flex items-center">
+                    <i class="fas fa-copy mr-1"></i> 복사
+                </button>
+                <button onclick="shareQuote()" class="text-purple-500 text-sm flex items-center">
+                    <i class="fas fa-share-alt mr-1"></i> 공유
+                </button>
+            </div>
+        </div>
+        
+        <!-- Footer Actions -->
+        <div class="flex justify-between mt-6 animate-fade-in" style="animation-delay: 0.5s;">
+            <button onclick="refreshContent()" class="flex-1 bg-white rounded-xl py-3 px-4 flex items-center justify-center shadow-sm">
+                <i class="fas fa-sync-alt mr-2 text-gray-600"></i>
+                <span class="font-medium">새로고침</span>
+            </button>
+            <button onclick="saveToFavorites()" class="flex-1 bg-white rounded-xl py-3 px-4 flex items-center justify-center shadow-sm ml-4">
+                <i class="fas fa-heart mr-2 text-red-500"></i>
+                <span class="font-medium">저장</span>
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // Set current date
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+        
+        // Bible verses database
+        const bibleVerses = [
+            {
+                reference: "요한복음 3:16",
+                text: "하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라"
+            },
+            {
+                reference: "빌립보서 4:13",
+                text: "내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라"
+            },
+            {
+                reference: "예레미야 29:11",
+                text: "나 여호와가 말하노라 너희를 향한 나의 생각은 내가 아나니 재앙이 아니라 평안이요 너희 장래에 소망을 주려 하는 생각이라"
+            },
+            {
+                reference: "잠언 3:5-6",
+                text: "너는 마음을 다하여 여호와를 신뢰하고 네 명철을 의지하지 말라 너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라"
+            },
+            {
+                reference: "로마서 8:28",
+                text: "우리가 알거니와 하나님을 사랑하는 자 곧 그 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라"
+            },
+            {
+                reference: "이사야 40:31",
+                text: "오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리가 날개 치며 올라감 같을 것이요 달음박질하여도 곤비하지 아니하겠고 걸어가도 피곤하지 아니하리로다"
+            },
+            {
+                reference: "마태복음 11:28",
+                text: "수고하고 무거운 짐 진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라"
+            },
+            {
+                reference: "시편 23:1",
+                text: "여호와는 나의 목자시니 내게 부족함이 없으리로다"
+            },
+            {
+                reference: "고린도후서 5:17",
+                text: "그런즉 누구든지 그리스도 안에 있으면 새로운 피조물이라 이전 것은 지나갔으니 보라 새 것이 되었도다"
+            },
+            {
+                reference: "여호수아 1:9",
+                text: "내가 네게 명한 것이 아니냐 강하고 담대하라 두려워하지 말며 놀라지 말라 네가 어디로 가든지 네 하나님 여호와가 너와 함께 하느니라 하시니라"
+            }
+        ];
+        
+        // Inspirational quotes database
+        const quotes = [
+            {
+                text: "믿음이란 전체 계단을 보지 못해도 첫걸음을 내딛는 것이다.",
+                author: "마틴 루터 킹 주니어"
+            },
+            {
+                text: "하나님은 우리가 성공하기를 요구하지 않으신다. 다만 노력하기를 요구하신다.",
+                author: "마더 테레사"
+            },
+            {
+                text: "기도는 요구가 아니다. 그것은 영혼의 갈망이며, 매일의 약함의 고백이다.",
+                author: "마하트마 간디"
+            },
+            {
+                text: "자신을 발견하는 가장 좋은 방법은 남을 위해 자신을 잊어버리는 것이다.",
+                author: "마하트마 간디"
+            },
+            {
+                text: "어둠은 어둠을 몰아낼 수 없다. 오직 빛만이 그렇게 할 수 있다. 증오는 증오를 몰아낼 수 없다. 오직 사랑만이 그렇게 할 수 있다.",
+                author: "마틴 루터 킹 주니어"
+            },
+            {
+                text: "나는 당신이 할 수 없는 일을 할 수 있고, 당신은 내가 할 수 없는 일을 할 수 있다. 함께라면 우리는 위대한 일을 이룰 수 있다.",
+                author: "마더 테레사"
+            },
+            {
+                text: "서로를 항상 미소로 만나자. 미소는 사랑의 시작이기 때문이다.",
+                author: "마더 테레사"
+            },
+            {
+                text: "인생에서 가장 지속적이고 긴급한 질문은 '당신은 다른 사람들을 위해 무엇을 하고 있는가?'이다.",
+                author: "마틴 루터 킹 주니어"
+            },
+            {
+                text: "약한 자는 결코 용서할 수 없다. 용서는 강한 자의 특성이다.",
+                author: "마하트마 간디"
+            },
+            {
+                text: "우리 모두가 위대한 일을 할 수는 없다. 하지만 우리 모두는 위대한 사랑으로 작은 일을 할 수 있다.",
+                author: "마더 테레사"
+            }
+        ];
+        
+        // Get random verse and quote
+        function getRandomContent() {
+            // Get random verse
+            const randomVerseIndex = Math.floor(Math.random() * bibleVerses.length);
+            const verse = bibleVerses[randomVerseIndex];
+            
+            // Get random quote
+            const randomQuoteIndex = Math.floor(Math.random() * quotes.length);
+            const quote = quotes[randomQuoteIndex];
+            
+            return { verse, quote };
+        }
+        
+        // Display content
+        function displayContent() {
+            const content = getRandomContent();
+            
+            document.getElementById('verse-reference').textContent = content.verse.reference;
+            document.getElementById('verse-text').textContent = content.verse.text;
+            
+            document.getElementById('quote-text').textContent = content.quote.text;
+            document.getElementById('quote-author').textContent = content.quote.author;
+            
+            // Add animation class to refresh the fade-in effect
+            document.querySelectorAll('.animate-fade-in').forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; // trigger reflow
+                el.style.animation = 'fadeIn 0.6s ease-out forwards';
+            });
+        }
+        
+        // Copy to clipboard function
+        function copyToClipboard(textId, referenceId) {
+            const text = document.getElementById(textId).textContent;
+            const reference = document.getElementById(referenceId).textContent;
+            const fullText = `${reference}\n\n${text}`;
+            
+            navigator.clipboard.writeText(fullText).then(() => {
+                alert('클립보드에 복사되었습니다!');
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+            });
+        }
+        
+        // Share functions
+        function shareVerse() {
+            const text = document.getElementById('verse-text').textContent;
+            const reference = document.getElementById('verse-reference').textContent;
+            const shareText = `${reference}\n\n${text}\n\n매일 말씀 앱에서 공유`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: '오늘의 성경 구절',
+                    text: shareText
+                }).catch(err => {
+                    console.error('Error sharing:', err);
+                });
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                copyToClipboard('verse-text', 'verse-reference');
+            }
+        }
+        
+        function shareQuote() {
+            const text = document.getElementById('quote-text').textContent;
+            const author = document.getElementById('quote-author').textContent;
+            const shareText = `${text}\n\n— ${author}\n\n매일 말씀 앱에서 공유`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: '오늘의 명언',
+                    text: shareText
+                }).catch(err => {
+                    console.error('Error sharing:', err);
+                });
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                copyToClipboard('quote-text', 'quote-author');
+            }
+        }
+        
+        // Refresh content
+        function refreshContent() {
+            displayContent();
+        }
+        
+        // Save to favorites (simplified - would normally use localStorage or a backend)
+        function saveToFavorites() {
+            alert('오늘의 말씀과 명언이 저장되었습니다!');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', displayContent);
+    </script>
+</body>
+</html>
